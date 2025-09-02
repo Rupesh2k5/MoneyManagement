@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Money Management App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+    input, button {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #28a745;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    .navbar {
+      background-color: #333;
+      overflow: hidden;
+    }
+    .navbar a {
+      float: left;
+      display: block;
+      color: #f2f2f2;
+      text-align: center;
+      padding: 14px 16px;
+      text-decoration: none;
+    }
+    .navbar a:hover {
+      background-color: #ddd;
+      color: black;
+    }
+    .expense-list, .plan-list {
+      margin-top: 20px;
+    }
+    .expense-list ul, .plan-list ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .expense-list li, .plan-list li {
+      background: #f9f9f9;
+      margin: 5px 0;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .print-button {
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#plan">Plan Expenses</a>
+    <a href="#login">Login</a>
+    <a href="#register">Register</a>
+  </div>
+
+  <!-- Register Form -->
+  <div id="register" class="container">
+    <h1>Register</h1>
+    <form id="registerForm">
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Register</button>
+    </form>
+  </div>
+
+  <!-- Login Form -->
+  <div id="login" class="container" style="display: none;">
+    <h1>Login</h1>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="container" style="display: none;">
+    <h1>Dashboard</h1>
+    <!-- Add Expense Form -->
+    <form id="expenseForm">
+      <input type="text" id="category" placeholder="Category" required>
+      <input type="number" id="amount" placeholder="Amount" required>
+      <button type="submit">Add Expense</button>
+    </form>
+    <!-- Expense List -->
+    <div class="expense-list">
+      <h2>Expenses</h2>
+      <ul id="expenseList">
+        <!-- Expenses will be dynamically added here -->
+      </ul>
+    </div>
+  </div>
+
+  <!-- Plan Expenses -->
+  <div id="plan" class="container" style="display: none;">
+    <h1>Plan Expenses</h1>
+    <!-- Set Total Budget -->
+    <form id="budgetForm">
+      <input type="number" id="totalBudget" placeholder="Total Budget" required>
+      <button type="submit">Set Budget</button>
+    </form>
+    <!-- Allocate Budget to Categories -->
+    <form id="allocateForm" style="display: none;">
+      <input type="text" id="categoryName" placeholder="Category Name" required>
+      <input type="number" id="categoryAmount" placeholder="Amount" required>
+      <button type="submit">Add Category</button>
+    </form>
+    <!-- Plan List -->
+    <div class="plan-list">
+      <h2>Allocated Budget</h2>
+      <ul id="planList">
+        <!-- Allocated categories will be dynamically added here -->
+      </ul>
+    </div>
+    <!-- Print Button -->
+    <div class="print-button">
+      <button onclick="printPlan()">Print Plan</button>
+    </div>
+  </div>
+
+  <script>
+    // Dummy data for expenses and budget
+    let expenses = [];
+    let totalBudget = 0;
+    let allocatedBudget = [];
+    let remainingBudget = 0;
+
+    // Register Form Submission
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      alert('Registration successful! Please login.');
+      showLogin();
+    });
+
+    // Login Form Submission
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      alert('Login successful!');
+      showDashboard();
+    });
+
+    // Add Expense Form Submission
+    document.getElementById('expenseForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const category = document.getElementById('category').value;
+      const amount = document.getElementById('amount').value;
+      if (category && amount) {
+        expenses.push({ category, amount, date: new Date().toLocaleDateString() });
+        updateExpenseList();
+        document.getElementById('expenseForm').reset();
+      }
+    });
+
+    // Set Total Budget Form Submission
+    document.getElementById('budgetForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      totalBudget = parseFloat(document.getElementById('totalBudget').value);
+      remainingBudget = totalBudget;
+      document.getElementById('budgetForm').style.display = 'none';
+      document.getElementById('allocateForm').style.display = 'block';
+      updatePlanList();
+    });
+
+    // Allocate Budget to Categories Form Submission
+    document.getElementById('allocateForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const categoryName = document.getElementById('categoryName').value;
+      const categoryAmount = parseFloat(document.getElementById('categoryAmount').value);
+      if (categoryName && categoryAmount && categoryAmount <= remainingBudget) {
+        allocatedBudget.push({ category: categoryName, amount: categoryAmount });
+        remainingBudget -= categoryAmount;
+        updatePlanList();
+        document.getElementById('allocateForm').reset();
+      } else {
+        alert('Invalid amount or insufficient remaining budget.');
+      }
+    });
+
+    // Update Expense List
+    function updateExpenseList() {
+      const expenseList = document.getElementById('expenseList');
+      expenseList.innerHTML = '';
+      expenses.forEach((expense) => {
+        const li = document.createElement('li');
+        li.textContent = `${expense.category}: $${expense.amount} on ${expense.date}`;
+        expenseList.appendChild(li);
+      });
+    }
+
+    // Update Plan List
+    function updatePlanList() {
+      const planList = document.getElementById('planList');
+      planList.innerHTML = '';
+      allocatedBudget.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = `${item.category}: $${item.amount}`;
+        planList.appendChild(li);
+      });
+      const remainingLi = document.createElement('li');
+      remainingLi.textContent = `Remaining Budget: $${remainingBudget}`;
+      planList.appendChild(remainingLi);
+    }
+
+    // Print Plan
+    function printPlan() {
+      const printContent = `
+        <h1>Expense Plan</h1>
+        <ul>
+          ${allocatedBudget.map((item) => `<li>${item.category}: $${item.amount}</li>`).join('')}
+          <li>Remaining Budget: $${remainingBudget}</li>
+        </ul>
+      `;
+      const printWindow = window.open('', '', 'height=600,width=800');
+      printWindow.document.write('<html><head><title>Print Plan</title></head><body>');
+      printWindow.document.write(printContent);
+      printWindow.document.write('</body></html>');
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    // Show Register Page
+    function showRegister() {
+      document.getElementById('register').style.display = 'block';
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('plan').style.display = 'none';
+    }
+
+    // Show Login Page
+    function showLogin() {
+      document.getElementById('register').style.display = 'none';
+      document.getElementById('login').style.display = 'block';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('plan').style.display = 'none';
+    }
+
+    // Show Dashboard
+    function showDashboard() {
+      document.getElementById('register').style.display = 'none';
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('plan').style.display = 'none';
+    }
+
+    // Show Plan Expenses Page
+    function showPlan() {
+      document.getElementById('register').style.display = 'none';
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('plan').style.display = 'block';
+    }
+
+    // Initial setup
+    showRegister();
+  </script>
+</body>
+</html>
